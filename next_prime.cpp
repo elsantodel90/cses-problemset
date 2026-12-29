@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cassert>
 #include <vector>
+#include <bitset>
 #include <stack>
 #include <set>
 #include <map>
@@ -23,19 +24,10 @@ using namespace std;
 
 typedef long long tint;
 
-map<tint, bool> cache;
+const int MAX_GAP = 1000;
+const int MAX_ROOT = 1000000;
 
-bool prime(tint x)
-{
-    if (x < 2)
-        return false;
-    if (cache.count(x))
-        return cache[x];
-    for (tint i = 2; i * i <= x; i++)
-    if (x%i == 0)
-        return cache[x] = false;
-    return cache[x] = true;
-}
+bitset<MAX_GAP> isPrime;
 
 int main()
 {
@@ -48,8 +40,22 @@ int main()
     {
         tint N;
         cin >> N;
-        do { N++; } while (!prime(N));
-        cout << N << "\n";
+        // isPrime[i] dice si es primo el N+1+i
+        isPrime.set();
+        const tint MAX_NUM = N+1+MAX_GAP;
+        forsn(d, 2, MAX_ROOT)
+        {
+            tint j = N+1;
+            j += (d-j%d) % d;
+            if (j == d)
+                j += d;
+            for (; j < MAX_NUM ; j += d)
+                isPrime.reset(j-(N+1));
+        }
+        int i=0;
+        while (!isPrime[i])
+            i++;
+        cout << N+1+i << "\n";
     }
     return 0;
 }
